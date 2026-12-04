@@ -3,13 +3,8 @@ import bcrypt from "bcryptjs";
 import { prisma } from "../lib/prisma.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { EmailAlreadyInUseError } from "../errors/EmailAlreadyInUseError.js";
+import type { CreateUserInput } from "../schemas/user.schema.js";
 
-
-export interface CreateUserInput {
-    name: string;   
-    email: string;
-    password: string;
-}
 
 
 export async function createUser({ name, email, password } : CreateUserInput) {
