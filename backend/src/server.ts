@@ -1,16 +1,19 @@
+import { env } from './config/env.js';
 import express from 'express';
 import type { Request, Response } from "express"
-import router from './routes/user.routes.js';
+import userRouter from './routes/user.routes.js';
 import { errorHandler } from './middlewares/error-handler.js';
+import authRouter from './routes/auth.routes.js';
 
 const app = express();
-const port = 3000;
+const port = env.PORT
 
 app.use(express.json());
 
 
-app.use("/users", router)
+app.use("/users", userRouter)
 
+app.use("/auth", authRouter)
 
 // Verifica se a aplicação está funcionando corretamente e pronta para receber tráfego
 app.get('/health', (req: Request, res: Response) => {

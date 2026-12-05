@@ -20,4 +20,19 @@ export const createUserSchema = z.object({
 
 })
 
+
+export const loginUserSchema = z.object({
+    email: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .pipe(z.email()),
+    password: z
+        .string()
+        .min(1)
+        .max(70)
+})
+
+
 export type CreateUserInput = z.infer<typeof createUserSchema>
+export type LoginInput = z.infer<typeof loginUserSchema>

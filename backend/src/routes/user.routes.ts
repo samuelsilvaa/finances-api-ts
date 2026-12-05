@@ -2,9 +2,9 @@ import { Router } from "express";
 import { createUserController } from "../controllers/user.controller.js";
 
 
-const router = Router();
+const userRouter = Router();
 
 // Define a rota POST para criar um usuário, chamando o controller createUserController
-router.post("/", createUserController);
+userRouter.post("/", createUserController);
 
-export default router;
+export default userRouter;
