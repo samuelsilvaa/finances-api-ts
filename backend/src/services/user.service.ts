@@ -4,6 +4,7 @@ import { prisma } from "../lib/prisma.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { EmailAlreadyInUseError } from "../errors/EmailAlreadyInUseError.js";
 import type { CreateUserInput } from "../schemas/user.schema.js";
+import { UnauthorizedError } from "../errors/UnauthorizedError.js";
 
 
 
@@ -35,5 +36,24 @@ export async function createUser({ name, email, password } : CreateUserInput) {
 
         throw error
     }
+
+}
+
+export const getUserById = async (id: string) => {
+
+
+    const getUser = await prisma.user.findUnique({
+        where: { id },
+        omit: {
+            passwordHash: true
+        }
+    })
+
+
+    if(!getUser) {
+        throw new UnauthorizedError()
+    }
+
+    return getUser
 
 }
