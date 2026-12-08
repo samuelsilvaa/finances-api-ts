@@ -1,6 +1,6 @@
 
 import * as z from "zod";
-
+// schema para criar users
 export const createUserSchema = z.object({
     name: z
         .string()
@@ -20,7 +20,7 @@ export const createUserSchema = z.object({
 
 })
 
-
+// schema de login
 export const loginUserSchema = z.object({
     email: z
         .string()

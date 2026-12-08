@@ -1,8 +1,8 @@
 import type { Request, Response } from "express"
 import { loginUserSchema } from "../schemas/user.schema.js"
 import { authUser } from "../services/auth.service.js"
-import { UnauthorizedError } from "../errors/UnauthorizedError.js"
 import { getUserById } from "../services/user.service.js"
+import { getAuthenticatedUserId } from "../utils/get-authenticated-user-id.js"
 
 // Cria o controller de login
 export const authUserController = async (req: Request, res: Response) => {
@@ -16,13 +16,7 @@ export const authUserController = async (req: Request, res: Response) => {
 
 
 export const getMeController = async (req: Request, res: Response) => {
-    const userId = req.userId
-
-    // Type narrowing: garante que userId existe e converte seu tipo de `string | undefined` para `string`
-    if(!userId) {
-        throw new UnauthorizedError()
-    }
-
+    const userId = getAuthenticatedUserId(req)
 
     const user  = await getUserById(userId)
 
