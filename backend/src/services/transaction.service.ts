@@ -2,6 +2,7 @@ import { NotFoundError } from "../errors/NotFoundError.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js"
 import type { CreateTransactionInput, ListTransactionsQueryInput, UpdateTransactionInput } from "../schemas/transaction.schema.js";
+import { getMonthDateRange } from "../utils/date.utils.js";
 
 
 // Helper 1: Garante que a categoria existe E pertence ao usuário logado
@@ -69,14 +70,8 @@ export const listTransactions = async (userId: string, query: ListTransactionsQu
     };
 
     // Filtro de mês ("AAAA-MM"): calcula do dia 01 deste mês até o dia 01 do próximo mês em UTC
-    if (month) {
-        const [yearStr, monthStr] = month.split('-')
-        const year = Number(yearStr);
-        const monthIndex = Number(monthStr) - 1 // Date.UTC usa meses de 0 (Jan) a 11 (Dez)
-
-        // Mesmo quando monthIndex é 11 (Dezembro), Date.UTC(2026, 12, 1) avança automaticamente para Jan/2027
-        const startDate = new Date(Date.UTC(year, monthIndex, 1))
-        const nextMonthDate = new Date(Date.UTC(year, monthIndex + 1, 1));
+    if (month) { 
+        const { startDate, nextMonthDate } = getMonthDateRange(month)
 
         where.date = {
             gte: startDate,
