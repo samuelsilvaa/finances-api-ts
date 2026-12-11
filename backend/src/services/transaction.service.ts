@@ -1,6 +1,7 @@
 import { NotFoundError } from "../errors/NotFoundError.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js"
+import { toTransactionResponse } from "../mappers/mapper.transaction.js";
 import type { CreateTransactionInput, ListTransactionsQueryInput, UpdateTransactionInput } from "../schemas/transaction.schema.js";
 import { getMonthDateRange } from "../utils/date.utils.js";
 
@@ -46,12 +47,15 @@ export const createTransaction = async (userId: string, data: CreateTransactionI
     await ensureCategoryOwnership(userId, data.categoryId)
 
     try {
-        return await prisma.transaction.create({
+        const transaction = await prisma.transaction.create({
             data: {
                 ...data,
                 userId
             }
         });
+
+        return toTransactionResponse(transaction)
+
     } catch (error) {
         handlePrismaError(error)
     }
@@ -99,7 +103,7 @@ export const listTransactions = async (userId: string, query: ListTransactionsQu
     const totalPages = Math.ceil(total / limit);
 
     return {
-        data,
+        data: data.map(toTransactionResponse), // Formata cada item da lista
         meta: {
             page,
             limit,
@@ -121,7 +125,7 @@ export const getTransactionById = async (userId: string, id: string) => {
         throw new NotFoundError("Transação não encontrada")
     }
 
-    return transaction;
+    return toTransactionResponse(transaction);
 }
 
 
@@ -133,13 +137,15 @@ export const updateTransaction = async (userId: string, id: string, data: Update
     }
 
     try {
-        return await prisma.transaction.update({
+        const transaction = await prisma.transaction.update({
             where: {
                 id,
                 userId,
             },
             data
         });
+
+        return toTransactionResponse(transaction)
     } catch (error) {
         handlePrismaError(error)
     }
