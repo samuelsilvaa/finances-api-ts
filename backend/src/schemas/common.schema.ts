@@ -6,6 +6,12 @@ export const idParamSchema = z.object({
     id: z.uuid()
 });
 
+// Valida o formato AAAA-MM aceitando apenas meses de 0 a 12
+export const monthSchema = z
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+
+
 // campos genéricos de paginação
 
 export const paginationQuerySchema = z.object({
@@ -15,7 +21,7 @@ export const paginationQuerySchema = z.object({
         .int()
         .min(1)
         .default(1),  // Se não for enviado na URL, assume página 1
-    
+
     limit: z
         .coerce
         .number()

@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { TransactionType } from "../generated/prisma/enums.js";
-import { paginationQuerySchema } from "./common.schema.js";
+import { monthSchema, paginationQuerySchema } from "./common.schema.js";
 
 // Schema para criação de uma nova transação (POST)
 export const createTransactionSchema = z.object({
@@ -35,19 +35,22 @@ export const updateTransactionSchema = createTransactionSchema
 // .extend() herda 'page' e 'limit' do common.schema e adiciona os filtros de transação
 
 export const listTransactionsQuerySchema = paginationQuerySchema.extend({
-    // Aceita apenas ano com 4 dígitos seguido de mês entre 01 e 12 (ex: 2026-12)
-    month: z
-       .string()
-       .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
-       .optional(),
+    // monthSchema reutilizavel do commom.schema
+    month: monthSchema.optional(),
 
     type: z.enum(TransactionType).optional(),
 
     categoryId: z.uuid().optional()
 });
 
+// reutiliza o monthSchema
+const summaryQuerySchema = z.object({
+    month: monthSchema
+})
+
 
 // Tipos inferidos da saída do Zod (já com 'date' convertido para Date) para usar no Service
 export type CreateTransactionInput = z.infer<typeof createTransactionSchema>
 export type UpdateTransactionInput = z.infer<typeof updateTransactionSchema>
 export type ListTransactionsQueryInput = z.infer<typeof listTransactionsQuerySchema>
+export type SummaryQuery = z.infer<typeof summaryQuerySchema>
