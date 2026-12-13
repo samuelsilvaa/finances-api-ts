@@ -43,14 +43,8 @@ export const listTransactionsQuerySchema = paginationQuerySchema.extend({
     categoryId: z.uuid().optional()
 });
 
-// reutiliza o monthSchema
-const summaryQuerySchema = z.object({
-    month: monthSchema
-})
-
 
 // Tipos inferidos da saída do Zod (já com 'date' convertido para Date) para usar no Service
 export type CreateTransactionInput = z.infer<typeof createTransactionSchema>
 export type UpdateTransactionInput = z.infer<typeof updateTransactionSchema>
 export type ListTransactionsQueryInput = z.infer<typeof listTransactionsQuerySchema>
-export type SummaryQuery = z.infer<typeof summaryQuerySchema>
