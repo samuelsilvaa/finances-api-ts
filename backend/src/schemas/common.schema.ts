@@ -9,7 +9,7 @@ export const idParamSchema = z.object({
 // Valida o formato AAAA-MM aceitando apenas meses de 0 a 12
 export const monthSchema = z
     .string()
-    .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Formato de mês inválido. Use AAAA-MM (ex: 2026-12)')
 
 
 // campos genéricos de paginação
