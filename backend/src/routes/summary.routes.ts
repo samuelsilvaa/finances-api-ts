@@ -3,11 +3,11 @@ import { authMiddleware } from "../middlewares/authenticate.js";
 import { getMonthlySummaryController } from "../controllers/summary.controller.js";
 
 
-const summaryRoutes = Router();
-summaryRoutes.use(authMiddleware);
+const summaryRouter = Router();
+summaryRouter.use(authMiddleware);
 
 
-summaryRoutes.get("/", getMonthlySummaryController);
+summaryRouter.get("/", getMonthlySummaryController);
 
 
-export { summaryRoutes };
+export { summaryRouter };

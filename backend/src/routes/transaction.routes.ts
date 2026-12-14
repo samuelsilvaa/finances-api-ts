@@ -9,17 +9,17 @@ import {
 } from "../controllers/transaction.controller.js";
 
 
-const transactionRoutes = Router()
+const transactionRouter = Router()
 
 // Protege todas as rotas, por isso vem antes delas
-transactionRoutes.use(authMiddleware)
+transactionRouter.use(authMiddleware)
 
 // todas as rotas
-transactionRoutes.post("/", createTransactionController);
-transactionRoutes.get("/", listTransactionsController);
-transactionRoutes.get("/:id", getTransactionByIdController);
-transactionRoutes.patch("/:id", updateTransactionController);
-transactionRoutes.delete("/:id", deleteTransactionController);
+transactionRouter.post("/", createTransactionController);
+transactionRouter.get("/", listTransactionsController);
+transactionRouter.get("/:id", getTransactionByIdController);
+transactionRouter.patch("/:id", updateTransactionController);
+transactionRouter.delete("/:id", deleteTransactionController);
 
 
-export { transactionRoutes };
+export { transactionRouter };

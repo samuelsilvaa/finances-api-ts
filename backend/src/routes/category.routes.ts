@@ -12,17 +12,17 @@ import {
 
 
 
-const categoryRoutes = Router()
+const categoryRouter = Router()
 
 
 // Protege todas as rotas de categorias com autenticação JWT
-categoryRoutes.use(authMiddleware);
+categoryRouter.use(authMiddleware);
 
-categoryRoutes.post("/", createCategoryController);
-categoryRoutes.get("/", listCategoriesController);
-categoryRoutes.get("/:id", getCategoryByIdController);
-categoryRoutes.patch("/:id", updateCategoryController);
-categoryRoutes.delete("/:id", deleteCategoryController);
+categoryRouter.post("/", createCategoryController);
+categoryRouter.get("/", listCategoriesController);
+categoryRouter.get("/:id", getCategoryByIdController);
+categoryRouter.patch("/:id", updateCategoryController);
+categoryRouter.delete("/:id", deleteCategoryController);
 
 
-export { categoryRoutes };
+export { categoryRouter };

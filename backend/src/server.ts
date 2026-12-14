@@ -4,9 +4,9 @@ import type { Request, Response } from "express"
 import userRouter from './routes/user.routes.js';
 import { errorHandler } from './middlewares/error-handler.js';
 import authRouter from './routes/auth.routes.js';
-import { categoryRoutes } from './routes/category.routes.js';
-import { transactionRoutes } from './routes/transaction.routes.js';
-import { summaryRoutes } from './routes/summary.routes.js';
+import { categoryRouter } from './routes/category.routes.js';
+import { transactionRouter } from './routes/transaction.routes.js';
+import { summaryRouter } from './routes/summary.routes.js';
 
 const app = express();
 const port = env.PORT
@@ -17,9 +17,9 @@ app.use(express.json());
 // ROTAS:
 app.use("/users", userRouter)
 app.use("/auth", authRouter)
-app.use("/categories", categoryRoutes)
-app.use("/transactions", transactionRoutes)
-app.use("/summary", summaryRoutes)
+app.use("/categories", categoryRouter)
+app.use("/transactions", transactionRouter)
+app.use("/summary", summaryRouter)
 
 
 // Verifica se a aplicação está funcionando corretamente e pronta para receber tráfego
