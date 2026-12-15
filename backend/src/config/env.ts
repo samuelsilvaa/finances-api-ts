@@ -1,6 +1,17 @@
 import "dotenv/config"
 import * as z from "zod";
 
+
+// Converte string vazia ("") ou apenas espaços em undefined (IA opcional)
+const optionalEnvString = z
+    .string()
+    .optional()
+    .transform((val) => {
+        const trimmed = val?.trim();
+        return trimmed === "" ? undefined : trimmed
+    });
+
+
 // valida as variaveis de ambiente
 const envSchema = z.object({
     // Aceita URLs válidas no formato postgres:// ou postgresql://
@@ -11,8 +22,24 @@ const envSchema = z.object({
         .min(32, 'JWT_SECRET deve ter no mínimo 32 caracteres'),
 
     // Converte para número, exige inteiro
-    PORT: z.coerce.number().int().positive().max(65535).default(3000)
-});
+    PORT: z.coerce.number().int().positive().max(65535).default(3000),
+
+    //variáveis opcionais da IA (precisam ser preenchidas em par)
+    GEMINI_API_KEY: optionalEnvString,
+    GEMINI_MODEL: optionalEnvString,
+})
+.superRefine((data, ctx) => {
+    const hasKey = Boolean(data.GEMINI_API_KEY);
+    const hasModel = Boolean(data.GEMINI_MODEL);
+
+    if(hasKey && !hasModel) {
+        ctx.addIssue({
+            code: 'custom',
+            path: ["GEMINI_MODEL"],
+            message: "GEMINI_MODEL é obrigatório quando GEMINI_API_KEY está configurada",
+        })
+    }
+})
 
 // Usa safeParse para não lançar exceção não tratada
 const parsedEnv = envSchema.safeParse(process.env);
@@ -21,7 +48,7 @@ const parsedEnv = envSchema.safeParse(process.env);
 if(!parsedEnv.success) {
     console.error('Erro na validação das variáveis de ambiente:\n')
     console.error(z.prettifyError(parsedEnv.error))
-     process.exit(1);
+    process.exit(1);
 }
 
 
