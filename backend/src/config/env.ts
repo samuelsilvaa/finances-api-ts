@@ -24,7 +24,7 @@ const envSchema = z.object({
     // Converte para número, exige inteiro
     PORT: z.coerce.number().int().positive().max(65535).default(3000),
 
-    //variáveis opcionais da IA (precisam ser preenchidas em par)
+    //variáveis opcionais da IA 
     GEMINI_API_KEY: optionalEnvString,
     GEMINI_MODEL: optionalEnvString,
 })
@@ -32,11 +32,21 @@ const envSchema = z.object({
     const hasKey = Boolean(data.GEMINI_API_KEY);
     const hasModel = Boolean(data.GEMINI_MODEL);
 
+    // 1. chave sem modelo
     if(hasKey && !hasModel) {
         ctx.addIssue({
             code: 'custom',
             path: ["GEMINI_MODEL"],
             message: "GEMINI_MODEL é obrigatório quando GEMINI_API_KEY está configurada",
+        })
+    }
+
+    // 2. Modelo sem chave
+    if(!hasKey && hasModel) {
+        ctx.addIssue({
+            code: 'custom',
+            path: ['GEMINI_API_KEY'],
+            message: "GEMINI_API_KEY é obrigatória quando GEMINI_MODEL está configurado"
         })
     }
 })
