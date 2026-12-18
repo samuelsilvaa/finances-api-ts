@@ -1,10 +1,10 @@
 import { env } from "../config/env.js";
 import { GoogleGenAI, ApiError, ThinkingLevel, FinishReason, type GenerateContentConfig } from "@google/genai";
+import * as z from "zod";
 import { AiNotConfiguredError } from "../errors/AiNotConfiguredError.js";
 import { AiInvalidResponseError } from "../errors/AiInvalidResponseError.js";
 import { AiRateLimitedError } from "../errors/AiRateLimitedError.js";
 import { AiUnavailableError } from "../errors/AiUnavailableError.js";
-
 
 // Mantido como undefined quando a chave não está configurada para permitir subir a API sem IA
 const geminiClient: GoogleGenAI | undefined = env.GEMINI_API_KEY
@@ -149,4 +149,62 @@ export const generateText = async ({ instructions, prompt, temperature }: Genera
 
     return callModel({ instructions, prompt, temperature });
 
+}
+
+
+
+export interface GenerateStructuredParams<T extends z.ZodType> {
+    instructions: string;
+    prompt: string;
+    schema: T,
+    temperature?: number;
+}
+
+
+
+export const generateStructured = async <T extends z.ZodType>({ instructions, prompt, schema, temperature }: GenerateStructuredParams<T>): Promise<z.infer<T>> => {
+    // Converte o schema Zod para JSON Schema e remove $schema para evitar erro 400 na API
+    const { $schema: _, ...jsonSchema } = z.toJSONSchema(schema)
+    const { model } = requireClient()
+
+    const rawText = await callModel({
+        instructions,
+        prompt,
+        temperature,
+        extraConfig: {
+            responseMimeType: 'application/json',
+            responseJsonSchema: jsonSchema,
+        }
+    });
+
+
+    // 1. Parse do JSON bruto
+    let parsedJson: unknown;
+    try {
+        parsedJson = JSON.parse(rawText);
+    } catch (err) {
+        console.error('Gemini invalid JSON syntax:', {
+            errorType: err instanceof Error ? err.name : 'JsonParseError',
+            model
+        });
+
+        throw new AiInvalidResponseError();
+    }
+
+
+    // 2. Validação estrutural com Zod (loga apenas os caminhos/códigos, nunca o conteúdo)
+    const validation = schema.safeParse(parsedJson);
+
+    if(!validation.success) {
+        console.error('Gemini structured output schema mismatch:', {
+            issues: validation.error.issues.map((issue) => ({
+                path: issue.path.map(String).join("."),
+                code: issue.code,
+            })),
+        });
+
+        throw new AiInvalidResponseError();
+    }
+
+    return validation.data;
 }
