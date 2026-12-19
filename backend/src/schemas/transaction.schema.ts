@@ -2,6 +2,20 @@ import * as z from "zod";
 import { TransactionType } from "../generated/prisma/enums.js";
 import { monthSchema, paginationQuerySchema } from "./common.schema.js";
 
+// Até 10 dígitos inteiros, ponto opcional com até 2 casas, e maior que zero
+export const amountSchema = z
+    .string()
+    .regex(/^\d{1,10}(\.\d{1,2})?$/)
+    .refine((val) => Number(val) > 0)
+
+
+// Valida formato YYYY-MM-DD (Zod 4) e converte para Date UTC
+export const dateSchema = z
+    .iso.date('Data inválida. Use o formato AAAA-MM-DD')
+    .transform((val) => new Date(val))
+
+
+
 // Schema para criação de uma nova transação (POST)
 export const createTransactionSchema = z.object({
     description: z
@@ -10,17 +24,12 @@ export const createTransactionSchema = z.object({
         .min(1)
         .max(255),
 
-    amount: z // Até 10 dígitos inteiros, ponto opcional com até 2 casas, e maior que zero
-        .string()
-        .regex(/^\d{1,10}(\.\d{1,2})?$/)
-        .refine((val) => Number(val) > 0),
+    amount: amountSchema,
 
     type: z
         .enum(TransactionType), // Aceita direto o enum gerado pelo Prisma("INCOME", "EXPENSE")
 
-    date: z // Valida formato YYYY-MM-DD (Zod 4) e converte para Date UTC
-        .iso.date('Data inválida. Use o formato AAAA-MM-DD')
-        .transform((val) => new Date(val)),
+    date: dateSchema,
 
     categoryId: z.uuid()
 })
