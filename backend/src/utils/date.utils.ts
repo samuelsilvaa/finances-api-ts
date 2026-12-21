@@ -22,3 +22,16 @@ export const getMonthDateRange = (month: string): MonthRange => {
 
     return { startDate, nextMonthDate }
 }
+
+// Fuso padrão usado como referência para resolver datas relativas (ex: "hoje", "ontem") nos prompts da IA
+const DEFAULT_TIMEZONE = "America/Sao_Paulo";
+
+// O locale 'en-CA' já formata nativamente no padrão ISO (AAAA-MM-DD) sem precisar manipular strings manualmente
+ export const getTodayInTimezone = (timeZone: string = DEFAULT_TIMEZONE): string => {
+    return new Intl.DateTimeFormat("en-CA", {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }).format(new Date)
+ }
