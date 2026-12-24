@@ -1,6 +1,8 @@
 import * as z from "zod";
 import { TransactionType } from "../generated/prisma/enums.js";
 
+export const MAX_DESCRIPTION_LENGTH = 255;
+export const MAX_DRAFT_TEXT_LENGTH = 500; // Exportada para reutilizar no schema Zod da rota
 
 // Contrato de saída do modelo: usa apenas tipos puros (sem .transform ou .refine)
 // para ser compatível com z.toJSONSchema(), enquanto os .describe() guiam o preenchimento
