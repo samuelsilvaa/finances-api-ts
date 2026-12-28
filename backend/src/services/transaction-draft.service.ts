@@ -1,5 +1,6 @@
 import { prisma } from "../lib/prisma.js";
-import { aiTransactionDraftSchema, MAX_DESCRIPTION_LENGTH, MAX_DRAFT_TEXT_LENGTH, type AiTransactionDraft } from "../ai/transaction-draft.schema.js";
+import { aiTransactionDraftSchema } from "../ai/transaction-draft.schema.js";
+import { MAX_DESCRIPTION_LENGTH, MAX_DRAFT_TEXT_LENGTH } from "../ai/constants.js";
 import { DEFAULT_TIMEZONE, formatTodayWithWeekday, getTodayInTimezone } from "../utils/date.utils.js";
 import { generateStructured } from "../lib/llm.js";
 import { buildTransactionDraftInstructions, buildTransactionDraftPrompt } from "../ai/prompts/transaction-draft.prompt.js";
