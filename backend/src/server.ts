@@ -7,6 +7,7 @@ import authRouter from './routes/auth.routes.js';
 import { categoryRouter } from './routes/category.routes.js';
 import { transactionRouter } from './routes/transaction.routes.js';
 import { summaryRouter } from './routes/summary.routes.js';
+import { aiRouter } from './routes/ai.routes.js';
 
 const app = express();
 const port = env.PORT
@@ -20,6 +21,7 @@ app.use("/auth", authRouter)
 app.use("/categories", categoryRouter)
 app.use("/transactions", transactionRouter)
 app.use("/summary", summaryRouter)
+app.use("/ai", aiRouter)
 
 
 // Verifica se a aplicação está funcionando corretamente e pronta para receber tráfego
