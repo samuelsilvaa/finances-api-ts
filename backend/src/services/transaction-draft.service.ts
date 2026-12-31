@@ -29,6 +29,13 @@ interface UserCategory {
     name: string;
 }
 
+interface ExtractTransactionDraftInput {
+    text: string;
+    categories: UserCategory[];
+    todayIso?: string;
+    model?: string;
+}
+
 
 
 // Normaliza nomes de categoria para comparação (sanitiza tags, remove acentos e padroniza caixa/espaços)
@@ -112,8 +119,15 @@ const resolveDescription = (rawDescription: string, originalText: string): strin
 }
 
 
-export const createTransactionDraft = async (userId: string, text: string): Promise<TransactionDraftResponse> => {
-     // Barreira de segurança antes de ir ao banco ou chamar a IA
+export const extractTransactionDraft = async ({
+    text,
+    categories,
+    todayIso: providedTodayIso,
+    model }
+    : ExtractTransactionDraftInput): Promise<TransactionDraftResponse> => {
+    
+
+    // Barreira de segurança antes de chamar a IA
     const trimmedText = text.trim();
 
     if(!trimmedText || trimmedText.length > MAX_DRAFT_TEXT_LENGTH) {
@@ -122,19 +136,14 @@ export const createTransactionDraft = async (userId: string, text: string): Prom
 
 
     const now = new Date();
-    const todayIso = getTodayInTimezone(DEFAULT_TIMEZONE, now);
-    const today = formatTodayWithWeekday(DEFAULT_TIMEZONE, now);
+    const todayIso = providedTodayIso ?? getTodayInTimezone(DEFAULT_TIMEZONE, now);
+    const today = formatTodayWithWeekday(DEFAULT_TIMEZONE, new Date(`${todayIso}T12:00:00Z`));
 
 
-    // Busca apenas os nomes das categorias pertencentes ao usuário
-    const userCategories = await prisma.category.findMany({
-        where: { userId },
-        select: { id: true, name: true },
-    });
+    const categoryNames = categories.map((category) => category.name)
 
-    const categoryNames = userCategories.map((category) => category.name)
    
-    // 3. Chama o modelo com schema estruturado, instruções fixas, prompt delimitado e temperatura baixa
+    // Chama o modelo com schema estruturado, instruções fixas, prompt delimitado e temperatura baixa
     const draft = await generateStructured({
         instructions: buildTransactionDraftInstructions(),
         prompt: buildTransactionDraftPrompt({
@@ -144,10 +153,11 @@ export const createTransactionDraft = async (userId: string, text: string): Prom
         }),
         schema: aiTransactionDraftSchema,
         temperature: DRAFT_EXTRACTION_TEMPERATURE,
+        model,
     });
 
     const amount = resolveAmount(draft.amount)
-    const category = resolveCategory(draft.category, userCategories)
+    const category = resolveCategory(draft.category, categories)
 
     return {
         description: resolveDescription(draft.description, trimmedText),
@@ -157,4 +167,20 @@ export const createTransactionDraft = async (userId: string, text: string): Prom
         categoryId: category?.id ?? null,
         categoryName: category?.name ?? null
     }
+
+};
+
+export const createTransactionDraft = async (userId: string, text: string): Promise<TransactionDraftResponse> => {
+    
+    // Busca apenas os nomes das categorias pertencentes ao usuário
+    const userCategories = await prisma.category.findMany({
+        where: { userId },
+        select: { id: true, name: true },
+    });
+
+    return extractTransactionDraft({
+        text,
+        categories: userCategories,
+    });
+
 }

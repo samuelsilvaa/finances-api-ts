@@ -1,5 +1,5 @@
 import { env } from "../config/env.js";
-import { GoogleGenAI, ApiError, ThinkingLevel, FinishReason, type GenerateContentConfig } from "@google/genai";
+import { GoogleGenAI, ApiError, ThinkingLevel, FinishReason, type GenerateContentConfig, type ThinkingConfig } from "@google/genai";
 import * as z from "zod";
 import { AiNotConfiguredError } from "../errors/AiNotConfiguredError.js";
 import { AiInvalidResponseError } from "../errors/AiInvalidResponseError.js";
@@ -46,6 +46,7 @@ interface CallModelParams {
         GenerateContentConfig,
         "responseMimeType" | "responseSchema" | "responseJsonSchema"
     >;
+    model?: string
 }
 
 
@@ -64,11 +65,38 @@ const isTimeoutOrNetworkError = (error: unknown): boolean => {
 
 }
 
+// helper para thinking
+const resolveThinkingConfig = (model: string): ThinkingConfig => {
+    const normalized = model.toLowerCase()
+
+    // para a família Gemini 2.5 que usa thinkingBudget em vez de thinkingLevel
+    if(normalized.includes('gemini-2.5')) {
+        return { thinkingBudget: normalized.includes('pro') ? 128 : 0 };
+    }
+
+    // Para modelos que não aceitam MINIMAL (ex: Pro, 3.8 Flash) usam LOW
+    if(
+        normalized.includes('pro') ||
+        normalized.includes('3.8') ||
+        normalized.includes('carbon') ||
+        normalized.includes('argon') ||
+        normalized.includes('neon') ||
+        normalized.includes('hydrogen')
+    ) {
+        return { thinkingLevel: ThinkingLevel.LOW };
+    }
+
+    // Padrão para Gemini 3.5, etc.
+    return { thinkingLevel: ThinkingLevel.MINIMAL };
+}
+
 
 // Centraliza chamada ao SDK, tradução de erros e validação de texto não vazio
-const callModel = async ({ instructions, prompt, temperature = DEFAULT_TEMPERATURE, extraConfig }: CallModelParams): Promise<string> => {
+const callModel = async ({ instructions, prompt, temperature = DEFAULT_TEMPERATURE, extraConfig, model: overrideModel}: CallModelParams): Promise<string> => {
 
-    const { client, model } = requireClient();
+    const { client, model: defaultModel } = requireClient();
+    const model = overrideModel ?? defaultModel;
+    const thinkingConfig = resolveThinkingConfig(model)
 
     let text: string | undefined
     let finishReason: FinishReason | undefined
@@ -82,7 +110,7 @@ const callModel = async ({ instructions, prompt, temperature = DEFAULT_TEMPERATU
                 temperature,
                 maxOutputTokens: MAX_OUTPUT_TOKENS,
                 httpOptions: { timeout: REQUEST_TIMEOUT_MS },
-                thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+                thinkingConfig,
                 ...extraConfig,
             },
         });
@@ -158,16 +186,17 @@ export interface GenerateStructuredParams<T extends z.ZodType> {
     prompt: string;
     schema: T,
     temperature?: number;
+    model?: string;
 }
 
 
 
-export const generateStructured = async <T extends z.ZodType>({ instructions, prompt, schema, temperature }: GenerateStructuredParams<T>): Promise<z.infer<T>> => {
+export const generateStructured = async <T extends z.ZodType>({ instructions, prompt, schema, temperature, model }: GenerateStructuredParams<T>): Promise<z.infer<T>> => {
     // Converte o schema Zod para JSON Schema e remove $schema para evitar erro 400 na API
     const { $schema: _, ...jsonSchema } = z.toJSONSchema(schema)
-    const { model } = requireClient()
 
     const rawText = await callModel({
+        model,
         instructions,
         prompt,
         temperature,
